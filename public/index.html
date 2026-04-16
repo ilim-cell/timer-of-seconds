@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seconds Countdown</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: #000205; 
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        /* Dynamic Ambient Glow */
+        #ambientGlow {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+            filter: blur(140px);
+            opacity: 0.18; /* Increased prominence slightly as requested */
+            transition: background 2s ease-in-out; /* Smooth shifting */
+            border-radius: 50%;
+        }
+
+        /* Default Blue/Cold State */
+        .glow-cold {
+            background: radial-gradient(circle, #0a1931 0%, transparent 75%);
+        }
+
+        /* Ambient transition animation for when the timer is long */
+        @keyframes idleGlow {
+            0% { transform: translate(-50%, -50%) scale(1); opacity: 0.15; }
+            100% { transform: translate(-50%, -50%) scale(1.1); opacity: 0.22; }
+        }
+        .animate-glow {
+            animation: idleGlow 8s infinite alternate ease-in-out;
+        }
+
+        .seconds-text {
+            font-variant-numeric: tabular-nums;
+            text-shadow: 0 0 50px rgba(255, 255, 255, 0.08);
+            letter-spacing: -0.05em;
+        }
+
+        .overlay-card {
+            background: rgba(10, 10, 10, 0.9);
+            backdrop-filter: blur(30px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8);
+        }
+
+        .nav-item {
+            color: #6b7280; 
+            transition: all 0.3s ease;
+        }
+        .nav-item:hover {
+            color: #d1d5db;
+            transform: translateY(-1px);
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body class="text-white flex flex-col">
+
+    <!-- Ambient Glow Background -->
+    <div id="ambientGlow" class="glow-cold animate-glow"></div>
+
+    <!-- Main Fullscreen View -->
+    <main class="flex-grow flex flex-col items-center justify-center relative z-10 px-6">
+        <div class="text-center">
+            <div id="timerDisplay" class="seconds-text text-[15vw] md:text-[13vw] font-black leading-none text-white/95">0</div>
+            <p id="labelSubtext" class="text-xs md:text-sm tracking-[0.4em] uppercase text-gray-500 font-semibold mt-6 transition-colors duration-1000">Remaining Seconds</p>
+            <div id="targetDisplay" class="mt-4 text-gray-600 text-sm hidden">
+                targeting <span id="targetString" class="text-gray-500"></span>
+            </div>
+        </div>
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="h-24 border-t border-white/5 relative z-20 flex items-center justify-center gap-16 bg-black/50 backdrop-blur-2xl">
+        <button onclick="toggleOverlay('infoOverlay')" class="nav-item flex flex-col items-center gap-2 text-[10px] font-bold uppercase tracking-widest">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            Information
+        </button>
+        <button onclick="toggleOverlay('settingsOverlay')" class="nav-item flex flex-col items-center gap-2 text-[10px] font-bold uppercase tracking-widest">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            Settings
+        </button>
+    </nav>
+
+    <!-- Overlays -->
+    <div id="infoOverlay" class="fixed inset-0 z-50 hidden p-6 md:p-12 flex items-center justify-center bg-black/40 backdrop-blur-md">
+        <div class="overlay-card w-full max-w-xl rounded-[3rem] p-10 md:p-14 max-h-[85vh] overflow-y-auto no-scrollbar">
+            <div class="flex justify-between items-start mb-10">
+                <h2 class="text-3xl font-black tracking-tighter">Temporal Granularity</h2>
+                <button onclick="toggleOverlay('infoOverlay')" class="text-gray-500 hover:text-white transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+            </div>
+            <div class="space-y-6 text-gray-400 leading-relaxed text-sm md:text-base">
+                <p>Seconds are the fundamental unit of experience. Unlike "weeks" or "months," a second is tangible—it is exactly long enough to realize it is gone.</p>
+                <p>The shifting glow represents the <span class="text-orange-400 font-bold">urgency spectrum</span>. As your deadline approaches, the cool blue calm transitions into a vibrant sunrise, signaling that the window for action is opening or closing.</p>
+                <div class="border-l-4 border-orange-500/50 pl-6 italic bg-white/5 py-6 rounded-r-2xl">
+                    "Don't count the days; make the seconds count."
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="settingsOverlay" class="fixed inset-0 z-50 hidden p-6 md:p-12 flex items-center justify-center bg-black/40 backdrop-blur-md">
+        <div class="overlay-card w-full max-w-md rounded-[3rem] p-10 space-y-8">
+            <div class="flex justify-between items-start">
+                <h2 class="text-2xl font-black tracking-tight">System</h2>
+                <button onclick="toggleOverlay('settingsOverlay')" class="text-gray-500 hover:text-white transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+            </div>
+
+            <div id="authSection" class="space-y-4">
+                <div id="loggedOutView" class="space-y-4">
+                    <p class="text-[10px] font-black text-gray-500 uppercase tracking-[0.3em]">Identity Sync</p>
+                    <input type="email" id="emailInput" placeholder="Email" class="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-4 focus:outline-none focus:ring-1 focus:ring-orange-500/50 text-sm">
+                    <input type="password" id="passwordInput" placeholder="Password" class="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-4 focus:outline-none focus:ring-1 focus:ring-orange-500/50 text-sm">
+                    <button id="emailPassBtn" class="w-full bg-white text-black py-4 rounded-2xl font-black text-sm hover:bg-gray-200 transition-all active:scale-95">Sync Account</button>
+                </div>
+                <div id="loggedInView" class="hidden flex items-center justify-between p-5 bg-white/5 rounded-2xl border border-white/10">
+                    <div>
+                        <p class="text-[9px] text-gray-500 uppercase font-black tracking-widest">Identity</p>
+                        <p id="userEmail" class="text-xs font-medium text-gray-300"></p>
+                    </div>
+                    <button id="logoutBtn" class="text-[10px] text-red-500 hover:text-red-400 font-black uppercase tracking-widest">Disconnect</button>
+                </div>
+            </div>
+
+            <div class="h-px bg-white/10"></div>
+
+            <div class="space-y-4">
+                <p class="text-[10px] font-black text-gray-500 uppercase tracking-[0.3em]">Horizon</p>
+                <input type="datetime-local" id="targetInput" class="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-4 focus:outline-none focus:ring-1 focus:ring-orange-500/50 text-sm text-white">
+                <button id="startBtn" class="w-full border border-orange-500/40 text-orange-400 py-4 rounded-2xl font-black text-sm hover:bg-orange-500/10 transition-all active:scale-95">Calibrate Timer</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="notification" class="fixed top-12 left-1/2 -translate-x-1/2 px-8 py-4 rounded-full hidden z-[100] border border-orange-500/30 bg-black/80 backdrop-blur-xl">
+        <span id="notificationText" class="text-[10px] font-black uppercase tracking-[0.3em] text-orange-400"></span>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app-check.js";
+        import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCyc-NyPfrpHN5yDANOQNhugd2k3U751rY",
+            authDomain: "timerofseconds.firebaseapp.com",
+            databaseURL: "https://timerofseconds-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "timerofseconds",
+            storageBucket: "timerofseconds.firebasestorage.app",
+            messagingSenderId: "101878712700",
+            appId: "1:101878712700:web:9913357c2bae9be4a37cf9"
+        };
+        
+        const app = initializeApp(firebaseConfig);
+
+        self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
+        try {
+            initializeAppCheck(app, {
+                provider: new ReCaptchaV3Provider('6LcIgLgsAAAAAJ59sxtom6ZxiZAxUXIc7TjYIdkh'),
+                isTokenAutoRefreshEnabled: true
+            });
+        } catch (e) {}
+
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+        let countdownInterval = null;
+        let currentUser = null;
+        let originalTargetDate = null;
+
+        window.toggleOverlay = (id) => {
+            const el = document.getElementById(id);
+            const isHidden = el.classList.contains('hidden');
+            document.querySelectorAll('[id$=\"Overlay\"]').forEach(o => o.classList.add('hidden'));
+            if (isHidden) el.classList.remove('hidden');
+        };
+
+        const elements = {
+            targetInput: document.getElementById('targetInput'),
+            startBtn: document.getElementById('startBtn'),
+            display: document.getElementById('timerDisplay'),
+            targetDisplay: document.getElementById('targetDisplay'),
+            targetString: document.getElementById('targetString'),
+            notification: document.getElementById('notification'),
+            notifText: document.getElementById('notificationText'),
+            emailInput: document.getElementById('emailInput'),
+            passwordInput: document.getElementById('passwordInput'),
+            emailPassBtn: document.getElementById('emailPassBtn'),
+            logoutBtn: document.getElementById('logoutBtn'),
+            userEmail: document.getElementById('userEmail'),
+            loggedOutView: document.getElementById('loggedOutView'),
+            loggedInView: document.getElementById('loggedInView'),
+            glow: document.getElementById('ambientGlow'),
+            subtext: document.getElementById('labelSubtext')
+        };
+
+        function showNotification(msg) {
+            elements.notifText.innerText = msg;
+            elements.notification.classList.remove('hidden');
+            setTimeout(() => elements.notification.classList.add('hidden'), 3000);
+        }
+
+        // Logic to dynamically shift colors based on remaining time percentage
+        function updateVisuals(distanceSeconds, totalSeconds) {
+            const ratio = distanceSeconds / totalSeconds;
+            
+            // As ratio gets smaller (closer to 0), we move from Blue -> Orange -> Yellow
+            if (ratio > 0.6) {
+                // Cold State: Deep Blue
+                elements.glow.style.background = "radial-gradient(circle, #0a1931 0%, transparent 75%)";
+                elements.subtext.style.color = "#6b7280";
+            } else if (ratio > 0.2) {
+                // Warning State: Sunrise Orange
+                elements.glow.style.background = "radial-gradient(circle, #f97316 0%, transparent 75%)";
+                elements.subtext.style.color = "#f97316";
+            } else {
+                // Critical State: Bright Yellow
+                elements.glow.style.background = "radial-gradient(circle, #fbbf24 0%, transparent 75%)";
+                elements.subtext.style.color = "#fbbf24";
+            }
+        }
+
+        function updateTimer() {
+            if (!originalTargetDate) return;
+            const now = new Date().getTime();
+            const distance = originalTargetDate - now;
+            
+            if (distance < 0) {
+                if (countdownInterval) clearInterval(countdownInterval);
+                elements.display.innerText = "0";
+                updateVisuals(0, 100);
+                return;
+            }
+
+            const currentSeconds = Math.floor(distance / 1000);
+            elements.display.innerText = currentSeconds.toLocaleString();
+            
+            // For the visual shift logic, we assume a "standard" observation window of 1 hour 
+            // if we don't know when they started, otherwise the transition would be too slow
+            // to notice if the deadline is weeks away.
+            updateVisuals(currentSeconds, 3600); // Transitions within the last hour
+        }
+
+        function startCountdown(targetTime, labelDate, isSync = false) {
+            if (countdownInterval) clearInterval(countdownInterval);
+            originalTargetDate = targetTime;
+            elements.targetDisplay.classList.remove('hidden');
+            elements.targetString.innerText = labelDate.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+            
+            if (!isSync && currentUser) {
+                set(ref(db, `users/${currentUser.uid}/timer`), { target: labelDate.toISOString() });
+            }
+
+            updateTimer();
+            countdownInterval = setInterval(updateTimer, 1000);
+        }
+
+        elements.emailPassBtn.onclick = async () => {
+            const email = elements.emailInput.value;
+            const pass = elements.passwordInput.value;
+            if(!email || !pass) return showNotification("Identity required");
+            try {
+                await signInWithEmailAndPassword(auth, email, pass);
+                toggleOverlay('settingsOverlay');
+            } catch (e) {
+                try {
+                    await createUserWithEmailAndPassword(auth, email, pass);
+                    toggleOverlay('settingsOverlay');
+                } catch (err) { showNotification("Calibration error"); }
+            }
+        };
+
+        elements.logoutBtn.onclick = () => signOut(auth);
+
+        onAuthStateChanged(auth, (user) => {
+            currentUser = user;
+            if (user) {
+                elements.loggedOutView.classList.add('hidden');
+                elements.loggedInView.classList.remove('hidden');
+                elements.userEmail.innerText = user.email;
+                onValue(ref(db, `users/${user.uid}/timer`), (snapshot) => {
+                    const data = snapshot.val();
+                    if (data?.target) {
+                        const targetDate = new Date(data.target);
+                        if (targetDate > new Date()) startCountdown(targetDate.getTime(), targetDate, true);
+                    }
+                });
+            } else {
+                elements.loggedOutView.classList.remove('hidden');
+                elements.loggedInView.classList.add('hidden');
+            }
+        });
+
+        elements.startBtn.onclick = () => {
+            const target = new Date(elements.targetInput.value);
+            if (target > new Date()) {
+                startCountdown(target.getTime(), target);
+                showNotification("Horizon Established");
+                toggleOverlay('settingsOverlay');
+            } else {
+                showNotification("Invalid Temporal Target");
+            }
+        };
+
+        window.onload = () => {
+            const tomorrow = new Date();
+            tomorrow.setHours(tomorrow.getHours() + 24);
+            elements.targetInput.value = tomorrow.toISOString().slice(0, 16);
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+// Paste this into your browser console
+self.FIREBASE_APPCHECK_DEBUG_TOKEN = "CC4C6516-7BEB-40BB-8B0D-AB355A56BF6C";
+console.log("✅ App Check Debug Token has been set for this session.");
