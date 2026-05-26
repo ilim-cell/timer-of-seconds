@@ -1,0 +1,17 @@
+{
+  "rules": {
+    "artifacts": {
+      "$appId": {
+        "users": {
+          "$userId": {
+            ".read": "$userId === auth.uid",
+            ".write": "$userId === auth.uid",
+            "timer": {
+              ".validate": "newData.hasChildren(['target'])"
+            }
+          }
+        }
+      }
+    }
+  }
+}

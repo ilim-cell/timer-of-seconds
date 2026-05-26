@@ -47,8 +47,11 @@
 
         .seconds-text {
             font-variant-numeric: tabular-nums;
-            text-shadow: 0 0 50px rgba(255, 255, 255, 0.08);
+            /* halation: soft white bloom + stroke for clarity */
+            text-shadow: 0 0 18px rgba(255,255,255,0.12), 0 0 80px rgba(255,165,60,0.05);
+            -webkit-text-stroke: 0.3px rgba(255,255,255,0.06);
             letter-spacing: -0.05em;
+            color: white;
         }
 
         .overlay-card {
@@ -59,13 +62,32 @@
         }
 
         .nav-item {
-            color: #6b7280; 
-            transition: all 0.3s ease;
+            color: #9ca3af;
+            transition: all 0.18s ease;
+            position: relative;
+            width: 44px;
+            height: 44px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
         }
-        .nav-item:hover {
-            color: #d1d5db;
-            transform: translateY(-1px);
+        .nav-item:hover { color: #fff; transform: translateY(-2px); }
+        .nav-item .tooltip {
+            position: absolute;
+            bottom: 56px;
+            left: 50%;
+            transform: translateX(-50%) translateY(6px);
+            background: rgba(0,0,0,0.7);
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            color: #f97316;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 160ms ease, transform 160ms ease;
         }
+        .nav-item:hover .tooltip { opacity: 1; transform: translateX(-50%) translateY(0); }
 
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -93,19 +115,22 @@
     </main>
 
     <!-- Bottom Navigation Bar -->
-    <nav class="h-24 border-t border-white/5 relative z-20 flex items-center justify-center gap-16 bg-black/50 backdrop-blur-2xl">
-        <button onclick="toggleOverlay('infoOverlay')" class="nav-item flex flex-col items-center gap-2 text-[10px] font-bold uppercase tracking-widest">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            Information
+    <nav class="h-24 border-t border-white/5 relative z-20 flex items-center justify-center gap-8 bg-black/50 backdrop-blur-2xl">
+        <button id="navAbout" onclick="toggleOverlay('infoOverlay')" class="nav-item">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            <span class="tooltip">About</span>
         </button>
-        <button onclick="toggleOverlay('settingsOverlay')" class="nav-item flex flex-col items-center gap-2 text-[10px] font-bold uppercase tracking-widest">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-            </svg>
-            Settings
+        <button id="navTimer" onclick="focusTimer()" class="nav-item">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 7a7 7 0 100 14 7 7 0 000-14z" /></svg>
+            <span class="tooltip">Timer</span>
+        </button>
+        <button id="navAccount" onclick="openAccount()" class="nav-item">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.121 17.804A9 9 0 1118.879 6.196M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+            <span class="tooltip">Account</span>
+        </button>
+        <button id="navSettings" onclick="toggleOverlay('settingsOverlay')" class="nav-item">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+            <span class="tooltip">Settings</span>
         </button>
     </nav>
 
@@ -174,31 +199,38 @@
         import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
         import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
+        // Read Firebase config from Vite env with sensible fallbacks to current config
         const firebaseConfig = {
-            apiKey: "AIzaSyCyc-NyPfrpHN5yDANOQNhugd2k3U751rY",
-            authDomain: "timerofseconds.firebaseapp.com",
-            databaseURL: "https://timerofseconds-default-rtdb.asia-southeast1.firebasedatabase.app",
-            projectId: "timerofseconds",
-            storageBucket: "timerofseconds.firebasestorage.app",
-            messagingSenderId: "101878712700",
-            appId: "1:101878712700:web:9913357c2bae9be4a37cf9"
+            apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "AIzaSyCyc-NyPfrpHN5yDANOQNhugd2k3U751rY",
+            authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "timerofseconds.firebaseapp.com",
+            databaseURL: import.meta.env.VITE_FIREBASE_DATABASE_URL || "https://timerofseconds-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "timerofseconds",
+            storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || "timerofseconds.firebasestorage.app",
+            messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || "101878712700",
+            appId: import.meta.env.VITE_FIREBASE_APP_ID || "1:101878712700:web:9913357c2bae9be4a37cf9"
         };
-        
+
         const app = initializeApp(firebaseConfig);
 
-        self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
+        // Only enable App Check debug during development
         try {
+            if (import.meta.env.DEV) {
+                self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
+            }
             initializeAppCheck(app, {
-                provider: new ReCaptchaV3Provider('6LcIgLgsAAAAAJ59sxtom6ZxiZAxUXIc7TjYIdkh'),
+                // public reCAPTCHA v3 site key (non-enterprise) provided by user
+                provider: new ReCaptchaV3Provider(import.meta.env.VITE_RECAPTCHA_SITE_KEY || '6Lebwv0sAAAAABHfE5gHSj_DU3-EUoiJoiRgB3lQ'),
                 isTokenAutoRefreshEnabled: true
             });
-        } catch (e) {}
+        } catch (e) { console.warn('AppCheck init failed', e); }
 
         const auth = getAuth(app);
         const db = getDatabase(app);
         let countdownInterval = null;
         let currentUser = null;
         let originalTargetDate = null;
+        let countdownStartTime = null;
+        let dbUnsubscribe = null;
 
         window.toggleOverlay = (id) => {
             const el = document.getElementById(id);
@@ -234,57 +266,54 @@
 
         // Logic to dynamically shift colors based on remaining time percentage
         function updateVisuals(distanceSeconds, totalSeconds) {
-            const ratio = distanceSeconds / totalSeconds;
-            
+            const ratio = totalSeconds > 0 ? (distanceSeconds / totalSeconds) : 0;
             // As ratio gets smaller (closer to 0), we move from Blue -> Orange -> Yellow
             if (ratio > 0.6) {
-                // Cold State: Deep Blue
                 elements.glow.style.background = "radial-gradient(circle, #0a1931 0%, transparent 75%)";
                 elements.subtext.style.color = "#6b7280";
             } else if (ratio > 0.2) {
-                // Warning State: Sunrise Orange
                 elements.glow.style.background = "radial-gradient(circle, #f97316 0%, transparent 75%)";
                 elements.subtext.style.color = "#f97316";
             } else {
-                // Critical State: Bright Yellow
                 elements.glow.style.background = "radial-gradient(circle, #fbbf24 0%, transparent 75%)";
                 elements.subtext.style.color = "#fbbf24";
             }
+            // low-power visual reduction
+            const lowPower = localStorage.getItem('seconds:lowPower') === '1';
+            elements.glow.style.filter = lowPower ? 'blur(50px)' : 'blur(140px)';
+            if (lowPower) elements.glow.classList.remove('animate-glow'); else elements.glow.classList.add('animate-glow');
         }
 
         function updateTimer() {
             if (!originalTargetDate) return;
-            const now = new Date().getTime();
+            const now = Date.now();
             const distance = originalTargetDate - now;
-            
             if (distance < 0) {
                 if (countdownInterval) clearInterval(countdownInterval);
                 elements.display.innerText = "0";
                 updateVisuals(0, 100);
                 return;
             }
-
             const currentSeconds = Math.floor(distance / 1000);
             elements.display.innerText = currentSeconds.toLocaleString();
-            
-            // For the visual shift logic, we assume a "standard" observation window of 1 hour 
-            // if we don't know when they started, otherwise the transition would be too slow
-            // to notice if the deadline is weeks away.
-            updateVisuals(currentSeconds, 3600); // Transitions within the last hour
+            // compute a sensible totalSeconds window for visual transitions
+            const start = countdownStartTime || (Date.now() - (Math.max(3600, currentSeconds) * 1000));
+            const totalSeconds = Math.max(60, Math.ceil((originalTargetDate - start) / 1000));
+            updateVisuals(currentSeconds, totalSeconds);
         }
 
         function startCountdown(targetTime, labelDate, isSync = false) {
             if (countdownInterval) clearInterval(countdownInterval);
             originalTargetDate = targetTime;
+            countdownStartTime = Date.now();
             elements.targetDisplay.classList.remove('hidden');
             elements.targetString.innerText = labelDate.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
-            
             if (!isSync && currentUser) {
-                set(ref(db, `users/${currentUser.uid}/timer`), { target: labelDate.toISOString() });
+                set(ref(db, `users/${currentUser.uid}/timer`), { target: labelDate.toISOString(), startedAt: new Date(countdownStartTime).toISOString() }).catch(e => console.warn('db write failed', e));
             }
-
             updateTimer();
-            countdownInterval = setInterval(updateTimer, 1000);
+            const intervalMs = localStorage.getItem('seconds:lowPower') === '1' ? 2000 : 1000;
+            countdownInterval = setInterval(updateTimer, intervalMs);
         }
 
         elements.emailPassBtn.onclick = async () => {
@@ -295,10 +324,15 @@
                 await signInWithEmailAndPassword(auth, email, pass);
                 toggleOverlay('settingsOverlay');
             } catch (e) {
-                try {
-                    await createUserWithEmailAndPassword(auth, email, pass);
-                    toggleOverlay('settingsOverlay');
-                } catch (err) { showNotification("Calibration error"); }
+                // Only create account if user-not-found
+                if (e?.code === 'auth/user-not-found') {
+                    try {
+                        await createUserWithEmailAndPassword(auth, email, pass);
+                        toggleOverlay('settingsOverlay');
+                    } catch (err) { showNotification(err.message || 'Could not create account'); }
+                } else {
+                    showNotification(e.message || 'Authentication failed');
+                }
             }
         };
 
@@ -306,39 +340,98 @@
 
         onAuthStateChanged(auth, (user) => {
             currentUser = user;
+            // cleanup any previous listener
+            if (dbUnsubscribe) { try { dbUnsubscribe(); } catch(e){} dbUnsubscribe = null; }
             if (user) {
                 elements.loggedOutView.classList.add('hidden');
                 elements.loggedInView.classList.remove('hidden');
                 elements.userEmail.innerText = user.email;
-                onValue(ref(db, `users/${user.uid}/timer`), (snapshot) => {
+                dbUnsubscribe = onValue(ref(db, `users/${user.uid}/timer`), (snapshot) => {
                     const data = snapshot.val();
                     if (data?.target) {
                         const targetDate = new Date(data.target);
-                        if (targetDate > new Date()) startCountdown(targetDate.getTime(), targetDate, true);
+                        if (targetDate > new Date()) {
+                            // use startedAt if available to better compute visuals
+                            if (data.startedAt) countdownStartTime = new Date(data.startedAt).getTime();
+                            startCountdown(targetDate.getTime(), targetDate, true);
+                        }
                     }
-                });
+                }, (error) => { console.warn('db read error', error); showNotification('Sync error'); });
             } else {
                 elements.loggedOutView.classList.remove('hidden');
                 elements.loggedInView.classList.add('hidden');
             }
         });
 
+        // Duration mode support (days/hours/mins/secs) toggle
+        const durationContainer = document.createElement('div');
+        durationContainer.className = 'space-y-3';
+        durationContainer.innerHTML = `
+            <div class="flex gap-2">
+                <input id="d_days" type="number" min="0" placeholder="d" class="w-1/4 bg-white/5 border border-white/10 rounded-2xl px-3 py-2 text-sm" />
+                <input id="d_hours" type="number" min="0" max="23" placeholder="h" class="w-1/4 bg-white/5 border border-white/10 rounded-2xl px-3 py-2 text-sm" />
+                <input id="d_minutes" type="number" min="0" max="59" placeholder="m" class="w-1/4 bg-white/5 border border-white/10 rounded-2xl px-3 py-2 text-sm" />
+                <input id="d_seconds" type="number" min="0" max="59" placeholder="s" class="w-1/4 bg-white/5 border border-white/10 rounded-2xl px-3 py-2 text-sm" />
+            </div>
+            <div class="flex gap-2">
+                <button id="useDurationBtn" class="w-full border border-orange-500/40 text-orange-400 py-3 rounded-2xl font-black text-sm">Set Duration</button>
+            </div>
+        `;
+        // insert duration controls before targetInput
+        elements.targetInput.parentNode.insertBefore(durationContainer, elements.targetInput.nextSibling);
+
         elements.startBtn.onclick = () => {
-            const target = new Date(elements.targetInput.value);
-            if (target > new Date()) {
-                startCountdown(target.getTime(), target);
-                showNotification("Horizon Established");
-                toggleOverlay('settingsOverlay');
-            } else {
-                showNotification("Invalid Temporal Target");
+            const mode = localStorage.getItem('seconds:mode') || 'date';
+            if (mode === 'date') {
+                const target = new Date(elements.targetInput.value);
+                if (target > new Date()) {
+                    startCountdown(target.getTime(), target);
+                    showNotification("Horizon Established");
+                    toggleOverlay('settingsOverlay');
+                } else {
+                    showNotification("Invalid Temporal Target");
+                }
             }
+        };
+
+        document.getElementById('useDurationBtn').onclick = () => {
+            const days = parseInt(document.getElementById('d_days').value || '0', 10);
+            const hours = parseInt(document.getElementById('d_hours').value || '0', 10);
+            const mins = parseInt(document.getElementById('d_minutes').value || '0', 10);
+            const secs = parseInt(document.getElementById('d_seconds').value || '0', 10);
+            const totalSeconds = days*86400 + hours*3600 + mins*60 + secs;
+            if (totalSeconds <= 0) return showNotification('Set a duration > 0');
+            const target = new Date(Date.now() + totalSeconds*1000);
+            startCountdown(target.getTime(), target);
+            showNotification('Duration set');
+            toggleOverlay('settingsOverlay');
+        };
+
+        // settings: mode and low power
+        function applyPreferences() {
+            const lowPower = localStorage.getItem('seconds:lowPower') === '1';
+            if (lowPower) elements.glow.classList.remove('animate-glow'); else elements.glow.classList.add('animate-glow');
+        }
+
+        window.focusTimer = () => {
+            // close overlays and focus main display
+            document.querySelectorAll('[id$="Overlay"]').forEach(o => o.classList.add('hidden'));
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.openAccount = () => {
+            // open settings and ensure auth section visible
+            document.querySelectorAll('[id$="Overlay"]').forEach(o => o.classList.add('hidden'));
+            const s = document.getElementById('settingsOverlay'); s.classList.remove('hidden');
         };
 
         window.onload = () => {
             const tomorrow = new Date();
             tomorrow.setHours(tomorrow.getHours() + 24);
             elements.targetInput.value = tomorrow.toISOString().slice(0, 16);
+            applyPreferences();
         };
+
     </script>
 </body>
 </html>
