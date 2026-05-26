@@ -61,6 +61,8 @@
             box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8);
         }
 
+        .hidden { display: none !important; }
+
         .nav-item {
             color: #9ca3af;
             transition: all 0.18s ease;
@@ -86,8 +88,14 @@
             opacity: 0;
             pointer-events: none;
             transition: opacity 160ms ease, transform 160ms ease;
+            z-index: 1;
         }
-        .nav-item:hover .tooltip { opacity: 1; transform: translateX(-50%) translateY(0); }
+        .nav-item:hover .tooltip,
+        .nav-item:focus-visible .tooltip,
+        .nav-item.tooltip-open .tooltip {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
 
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -97,7 +105,7 @@
             opacity: 0.5;
         }
     </style>
-  <script type="module" crossorigin src="/assets/index-BxZQDyMR.js"></script>
+  <script type="module" crossorigin src="/assets/index-BPBECbJM.js"></script>
 </head>
 <body class="text-white flex flex-col">
 
@@ -117,19 +125,19 @@
 
     <!-- Bottom Navigation Bar -->
     <nav class="h-24 border-t border-white/5 relative z-20 flex items-center justify-center gap-8 bg-black/50 backdrop-blur-2xl">
-        <button id="navAbout" onclick="toggleOverlay('infoOverlay')" class="nav-item">
+        <button id="navAbout" type="button" data-nav-action="info" class="nav-item">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
             <span class="tooltip">About</span>
         </button>
-        <button id="navTimer" onclick="focusTimer()" class="nav-item">
+        <button id="navTimer" type="button" data-nav-action="timer" class="nav-item">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 7a7 7 0 100 14 7 7 0 000-14z" /></svg>
             <span class="tooltip">Timer</span>
         </button>
-        <button id="navAccount" onclick="openAccount()" class="nav-item">
+        <button id="navAccount" type="button" data-nav-action="account" class="nav-item">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.121 17.804A9 9 0 1118.879 6.196M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
             <span class="tooltip">Account</span>
         </button>
-        <button id="navSettings" onclick="toggleOverlay('settingsOverlay')" class="nav-item">
+        <button id="navSettings" type="button" data-nav-action="settings" class="nav-item">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
             <span class="tooltip">Settings</span>
         </button>
