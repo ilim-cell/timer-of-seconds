@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seconds Countdown</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: #000205; 
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        /* Dynamic Ambient Glow */
+        #ambientGlow {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+            filter: blur(140px);
+            opacity: 0.18; /* Increased prominence slightly as requested */
+            transition: background 2s ease-in-out; /* Smooth shifting */
+            border-radius: 50%;
+        }
+
+        /* Default Blue/Cold State */
+        .glow-cold {
+            background: radial-gradient(circle, #0a1931 0%, transparent 75%);
+        }
+
+        /* Ambient transition animation for when the timer is long */
+        @keyframes idleGlow {
+            0% { transform: translate(-50%, -50%) scale(1); opacity: 0.15; }
+            100% { transform: translate(-50%, -50%) scale(1.1); opacity: 0.22; }
+        }
+        .animate-glow {
+            animation: idleGlow 8s infinite alternate ease-in-out;
+        }
+
+        .seconds-text {
+            font-variant-numeric: tabular-nums;
+            /* halation: soft white bloom + stroke for clarity */
+            text-shadow: 0 0 18px rgba(255,255,255,0.12), 0 0 80px rgba(255,165,60,0.05);
+            -webkit-text-stroke: 0.3px rgba(255,255,255,0.06);
+            letter-spacing: -0.05em;
+            color: white;
+        }
+
+        .overlay-card {
+            background: rgba(10, 10, 10, 0.9);
+            backdrop-filter: blur(30px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8);
+        }
+
+        .hidden { display: none !important; }
+
+        .nav-item {
+            color: #9ca3af;
+            transition: all 0.18s ease;
+            position: relative;
+            width: 44px;
+            height: 44px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .nav-item:hover { color: #fff; transform: translateY(-2px); }
+        .nav-item .tooltip {
+            position: absolute;
+            bottom: 56px;
+            left: 50%;
+            transform: translateX(-50%) translateY(6px);
+            background: rgba(0,0,0,0.7);
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            color: #f97316;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 160ms ease, transform 160ms ease;
+            z-index: 1;
+        }
+        .nav-item:hover .tooltip,
+        .nav-item:focus-visible .tooltip,
+        .nav-item.tooltip-open .tooltip {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            opacity: 0.5;
+        }
+    </style>
+  <script type="module" crossorigin src="/assets/index-BPBECbJM.js"></script>
+</head>
+<body class="text-white flex flex-col">
+
+    <!-- Ambient Glow Background -->
+    <div id="ambientGlow" class="glow-cold animate-glow"></div>
+
+    <!-- Main Fullscreen View -->
+    <main class="flex-grow flex flex-col items-center justify-center relative z-10 px-6">
+        <div class="text-center">
+            <div id="timerDisplay" class="seconds-text text-[15vw] md:text-[13vw] font-black leading-none text-white/95">0</div>
+            <p id="labelSubtext" class="text-xs md:text-sm tracking-[0.4em] uppercase text-gray-500 font-semibold mt-6 transition-colors duration-1000">Remaining Seconds</p>
+            <div id="targetDisplay" class="mt-4 text-gray-600 text-sm hidden">
+                targeting <span id="targetString" class="text-gray-500"></span>
+            </div>
+        </div>
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="h-24 border-t border-white/5 relative z-20 flex items-center justify-center gap-8 bg-black/50 backdrop-blur-2xl">
+        <button id="navAbout" type="button" data-nav-action="info" class="nav-item">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            <span class="tooltip">About</span>
+        </button>
+        <button id="navTimer" type="button" data-nav-action="timer" class="nav-item">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 7a7 7 0 100 14 7 7 0 000-14z" /></svg>
+            <span class="tooltip">Timer</span>
+        </button>
+        <button id="navAccount" type="button" data-nav-action="account" class="nav-item">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.121 17.804A9 9 0 1118.879 6.196M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+            <span class="tooltip">Account</span>
+        </button>
+        <button id="navSettings" type="button" data-nav-action="settings" class="nav-item">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+            <span class="tooltip">Settings</span>
+        </button>
+    </nav>
+
+    <!-- Overlays -->
+    <div id="infoOverlay" class="fixed inset-0 z-50 hidden p-6 md:p-12 flex items-center justify-center bg-black/40 backdrop-blur-md">
+        <div class="overlay-card w-full max-w-xl rounded-[3rem] p-10 md:p-14 max-h-[85vh] overflow-y-auto no-scrollbar">
+            <div class="flex justify-between items-start mb-10">
+                <h2 class="text-3xl font-black tracking-tighter">Temporal Granularity</h2>
+                <button onclick="toggleOverlay('infoOverlay')" class="text-gray-500 hover:text-white transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+            </div>
+            <div class="space-y-6 text-gray-400 leading-relaxed text-sm md:text-base">
+                <p>Our brains are masters at abstracting time. So to solve this issue, we took a look at the most basic unit of time — seconds. Unlike "weeks" or "months," a second is tangible—it is exactly long enough to realize it is gone.</p>
+                <p>The shifting glow represents the <span class="text-orange-400 font-bold">urgency spectrum</span>. As your deadline approaches, the cool blue calm transitions into a vibrant sunrise, signaling that the window for action is opening or closing.</p>
+                <div class="border-l-4 border-orange-500/50 pl-6 italic bg-white/5 py-6 rounded-r-2xl">
+                    "Don't count the days; make the seconds count."
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="settingsOverlay" class="fixed inset-0 z-50 hidden p-6 md:p-12 flex items-center justify-center bg-black/40 backdrop-blur-md">
+        <div class="overlay-card w-full max-w-md rounded-[3rem] p-10 space-y-8">
+            <div class="flex justify-between items-start">
+                <h2 class="text-2xl font-black tracking-tight">System</h2>
+                <button onclick="toggleOverlay('settingsOverlay')" class="text-gray-500 hover:text-white transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+            </div>
+
+            <div id="authSection" class="space-y-4">
+                <div id="loggedOutView" class="space-y-4">
+                    <p class="text-[10px] font-black text-gray-500 uppercase tracking-[0.3em]">Identity Sync</p>
+                    <input type="email" id="emailInput" placeholder="Email" class="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-4 focus:outline-none focus:ring-1 focus:ring-orange-500/50 text-sm">
+                    <input type="password" id="passwordInput" placeholder="Password" class="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-4 focus:outline-none focus:ring-1 focus:ring-orange-500/50 text-sm">
+                    <button id="emailPassBtn" class="w-full bg-white text-black py-4 rounded-2xl font-black text-sm hover:bg-gray-200 transition-all active:scale-95">Sync Account</button>
+                </div>
+                <div id="loggedInView" class="hidden flex items-center justify-between p-5 bg-white/5 rounded-2xl border border-white/10">
+                    <div>
+                        <p class="text-[9px] text-gray-500 uppercase font-black tracking-widest">Identity</p>
+                        <p id="userEmail" class="text-xs font-medium text-gray-300"></p>
+                    </div>
+                    <button id="logoutBtn" class="text-[10px] text-red-500 hover:text-red-400 font-black uppercase tracking-widest">Disconnect</button>
+                </div>
+            </div>
+
+            <div class="h-px bg-white/10"></div>
+
+            <div class="space-y-4">
+                <p class="text-[10px] font-black text-gray-500 uppercase tracking-[0.3em]">Horizon</p>
+                <input type="datetime-local" id="targetInput" class="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-4 focus:outline-none focus:ring-1 focus:ring-orange-500/50 text-sm text-white">
+                <button id="startBtn" class="w-full border border-orange-500/40 text-orange-400 py-4 rounded-2xl font-black text-sm hover:bg-orange-500/10 transition-all active:scale-95">Calibrate Timer</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="notification" class="fixed top-12 left-1/2 -translate-x-1/2 px-8 py-4 rounded-full hidden z-[100] border border-orange-500/30 bg-black/80 backdrop-blur-xl">
+        <span id="notificationText" class="text-[10px] font-black uppercase tracking-[0.3em] text-orange-400"></span>
+    </div>
+
+    <!-- Firebase SDK -->
+</body>
+</html>
