@@ -147,14 +147,16 @@
             max-height: min(80vh, 720px);
             overflow-y: auto;
             opacity: 0;
+            --sheet-offset: 0px;
             transform: translateY(calc(100% + 24px));
             transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 220ms ease;
             pointer-events: auto;
+            touch-action: pan-y;
         }
 
         .action-popup.open .action-popup-panel {
             opacity: 1;
-            transform: translateY(0);
+            transform: translateY(var(--sheet-offset));
         }
 
         .action-popup-handle {
@@ -163,6 +165,28 @@
             border-radius: 999px;
             background: rgba(255,255,255,0.18);
             margin: 2px auto 16px;
+            cursor: grab;
+            touch-action: none;
+        }
+
+        .action-popup-panel.dragging {
+            transition: none !important;
+        }
+
+        .action-popup-panel[data-sheet-snap="peek"] .popup-copy {
+            display: -webkit-box;
+            line-clamp: 2;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            overflow: hidden;
+        }
+
+        .action-popup-panel[data-sheet-snap="mid"] .popup-copy {
+            display: -webkit-box;
+            line-clamp: 4;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 4;
+            overflow: hidden;
         }
 
         .popup-section {
@@ -271,6 +295,283 @@
             font-size: 0.9rem;
         }
 
+        .timer-tap-target {
+            border: none;
+            background: transparent;
+            padding: 0;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .timer-tap-target:focus-visible {
+            outline: 2px solid rgba(249, 115, 22, 0.5);
+            outline-offset: 12px;
+            border-radius: 16px;
+        }
+
+        .digital-style {
+            font-family: "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+            letter-spacing: -0.02em;
+        }
+
+        .popup-options {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .popup-chip {
+            border-radius: 14px;
+            border: 1px solid rgba(255,255,255,0.12);
+            background: rgba(255,255,255,0.04);
+            color: #d1d5db;
+            font-size: 0.82rem;
+            padding: 10px 12px;
+            font-weight: 700;
+            transition: all 140ms ease;
+        }
+
+        .popup-chip.active {
+            border-color: rgba(249, 115, 22, 0.5);
+            background: rgba(249, 115, 22, 0.12);
+            color: #fdba74;
+        }
+
+        .settings-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            border-radius: 16px;
+            padding: 12px 14px;
+            border: 1px solid rgba(255,255,255,0.08);
+            background: rgba(255,255,255,0.03);
+        }
+
+        .settings-row p {
+            margin: 0;
+            font-size: 0.86rem;
+            color: #d1d5db;
+            font-weight: 600;
+        }
+
+        .settings-row small {
+            display: block;
+            margin-top: 2px;
+            color: #6b7280;
+            font-size: 0.72rem;
+            font-weight: 500;
+        }
+
+        .switch {
+            position: relative;
+            width: 46px;
+            height: 28px;
+            flex-shrink: 0;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .switch-slider {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background: rgba(255,255,255,0.16);
+            border-radius: 999px;
+            transition: background 170ms ease;
+        }
+
+        .switch-slider:before {
+            content: "";
+            position: absolute;
+            width: 22px;
+            height: 22px;
+            left: 3px;
+            top: 3px;
+            border-radius: 999px;
+            background: #fff;
+            transition: transform 170ms ease;
+        }
+
+        .switch input:checked + .switch-slider {
+            background: rgba(249, 115, 22, 0.55);
+        }
+
+        .switch input:checked + .switch-slider:before {
+            transform: translateX(18px);
+        }
+
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 320px;
+            overflow-y: auto;
+        }
+
+        .history-drawer {
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 18px;
+            background: rgba(255,255,255,0.03);
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 260ms ease, padding 220ms ease;
+            padding: 0 12px;
+        }
+
+        .history-drawer.open {
+            max-height: 360px;
+            padding: 12px;
+        }
+
+        .history-drawer-toggle {
+            width: 100%;
+            border-radius: 14px;
+            border: 1px solid rgba(255,255,255,0.12);
+            background: rgba(255,255,255,0.03);
+            color: #d1d5db;
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 10px 12px;
+            text-align: left;
+        }
+
+        .repo-icon {
+            width: 18px;
+            height: 18px;
+            object-fit: contain;
+            opacity: 0.75;
+            filter: brightness(0.72);
+        }
+
+        .quick-preset-row {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .smart-preset-chip {
+            margin-top: 8px;
+            width: 100%;
+            border-radius: 12px;
+            border: 1px dashed rgba(255,255,255,0.16);
+            background: rgba(255,255,255,0.02);
+            color: #9ca3af;
+            font-size: 0.72rem;
+            padding: 8px 10px;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .history-item {
+            border-radius: 14px;
+            border: 1px solid rgba(255,255,255,0.08);
+            background: rgba(255,255,255,0.03);
+            padding: 10px 12px;
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 0.78rem;
+            color: #cdd3da;
+        }
+
+        .bottom-notification {
+            position: fixed;
+            left: 50%;
+            bottom: 24px;
+            transform: translate(-50%, 120%);
+            width: min(420px, calc(100vw - 24px));
+            border-radius: 18px;
+            border: 1px solid rgba(255,255,255,0.12);
+            background: rgba(8, 10, 14, 0.95);
+            backdrop-filter: blur(24px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+            z-index: 110;
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            opacity: 0;
+            pointer-events: none;
+            transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 180ms ease;
+        }
+
+        .bottom-notification.show {
+            transform: translate(-50%, 0);
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .notif-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 900;
+            flex-shrink: 0;
+        }
+
+        .notif-info .notif-icon { background: rgba(59,130,246,0.2); color: #93c5fd; }
+        .notif-success .notif-icon { background: rgba(34,197,94,0.2); color: #86efac; }
+        .notif-warning .notif-icon { background: rgba(245,158,11,0.2); color: #fcd34d; }
+
+        .notif-close {
+            margin-left: auto;
+            border: none;
+            background: transparent;
+            color: #9ca3af;
+            font-weight: 900;
+            font-size: 1rem;
+            width: 24px;
+            height: 24px;
+            line-height: 1;
+        }
+
+        .date-popup {
+            position: fixed;
+            inset: 0;
+            z-index: 120;
+            display: none;
+            align-items: end;
+            justify-content: center;
+            background: rgba(0,0,0,0.45);
+            backdrop-filter: blur(8px);
+            padding: 14px;
+        }
+
+        .date-popup.open {
+            display: flex;
+        }
+
+        .date-popup-card {
+            width: min(460px, 100%);
+            border-radius: 24px;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(8, 10, 14, 0.95);
+            padding: 16px;
+        }
+
+        .date-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .bottom-notification,
+            .action-popup-panel,
+            .action-backdrop {
+                transition: none !important;
+            }
+        }
+
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
@@ -299,6 +600,8 @@
                 border-radius: 26px;
                 max-height: min(70vh, 620px);
                 transform: translateY(-8px) scale(0.98);
+                --sheet-offset: 0px !important;
+                touch-action: auto;
             }
 
             .action-popup.open .action-popup-panel {
@@ -310,22 +613,21 @@
             }
         }
     </style>
-  <script type="module" crossorigin src="/assets/index-DNsaPXw6.js"></script>
+  <script type="module" crossorigin src="/assets/index-CkP3nuXL.js"></script>
 </head>
 <body class="text-white flex flex-col">
-    <div id="ambientGlow" class="glow-cold animate-glow"></div>
+    <div id="appShell" class="contents">
+        <div id="ambientGlow" class="glow-cold animate-glow"></div>
 
-    <main class="flex-grow flex flex-col items-center justify-center relative z-10 px-6">
-        <div class="text-center">
-            <div id="timerDisplay" class="seconds-text text-[15vw] md:text-[13vw] font-black leading-none text-white/95">0</div>
-            <p id="labelSubtext" class="text-xs md:text-sm tracking-[0.4em] uppercase text-gray-500 font-semibold mt-6 transition-colors duration-1000">Remaining Seconds</p>
-            <div id="targetDisplay" class="mt-4 text-gray-600 text-sm hidden">
-                targeting <span id="targetString" class="text-gray-500"></span>
+        <main class="flex-grow flex flex-col items-center justify-center relative z-10 px-6">
+            <div class="text-center">
+                <button id="timerTapTarget" type="button" class="timer-tap-target" aria-label="Open timer actions">
+                    <div id="timerDisplay" class="seconds-text text-[15vw] md:text-[13vw] font-black leading-none text-white/95">0</div>
+                </button>
             </div>
-        </div>
-    </main>
+        </main>
 
-    <nav class="h-24 border-t border-white/5 relative z-20 flex items-center justify-center gap-8 bg-black/50 backdrop-blur-2xl">
+        <nav class="h-24 border-t border-white/5 relative z-20 flex items-center justify-center gap-8 bg-black/50 backdrop-blur-2xl">
         <button id="navAbout" type="button" data-nav-action="info" class="nav-item" aria-haspopup="dialog" aria-expanded="false">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
             <span class="tooltip">About</span>
@@ -342,12 +644,17 @@
             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
             <span class="tooltip">Settings</span>
         </button>
-    </nav>
+        <a id="navRepo" href="https://github.com/ilim-cell/timer-of-seconds" target="_blank" rel="noreferrer" class="nav-item" aria-label="Open repository">
+            <img src="https://u.cubeupload.com/Wafflez_Wif_Syrup/GitHubInvertocatWhit.png" alt="Repository" class="repo-icon">
+            <span class="tooltip">Repo</span>
+        </a>
+        </nav>
+    </div>
 
     <div id="actionBackdrop" class="action-backdrop hidden" aria-hidden="true"></div>
     <div id="actionPopup" class="action-popup hidden" aria-hidden="true">
         <div id="actionPopupPanel" class="action-popup-panel no-scrollbar" role="dialog" aria-modal="true" aria-labelledby="actionPopupTitle">
-            <div class="action-popup-handle"></div>
+            <div id="actionPopupHandle" class="action-popup-handle" aria-label="Drag sheet"></div>
             <div class="flex items-start justify-between gap-4">
                 <div>
                     <p id="actionPopupEyebrow" class="text-[10px] font-black text-gray-500 uppercase tracking-[0.3em]">Action</p>
@@ -366,9 +673,25 @@
                 </section>
 
                 <section id="timerPanel" data-popup-panel="timer" class="popup-section hidden">
-                    <p class="popup-copy">Keep the live countdown centered and jump back to the active horizon when you need a quick reset.</p>
-                    <div id="timerPanelTarget" class="popup-status">No horizon calibrated yet.</div>
-                    <button id="timerFocusBtn" type="button" class="popup-button-secondary">Return to countdown</button>
+                    <p class="popup-copy">Tap the number anytime to adjust your countdown quickly.</p>
+                    <div id="timerPanelTarget" class="popup-status">No active timer.</div>
+                    <div class="popup-options">
+                        <button id="timerChangeBtn" type="button" class="popup-button-secondary">Change Timer</button>
+                        <button id="timerPauseBtn" type="button" class="popup-button-secondary">Pause</button>
+                    </div>
+                    <button id="timerCancelBtn" type="button" class="popup-button-secondary">Cancel Timer</button>
+                    <button id="timerFocusBtn" type="button" class="popup-button">Return to countdown</button>
+                    <div class="popup-divider"></div>
+                    <div class="popup-field">
+                        <div class="flex items-center justify-between gap-4">
+                            <p class="popup-label !tracking-[0.2em]">History</p>
+                            <button id="clearHistoryBtn" type="button" class="text-[10px] text-gray-400 hover:text-white font-black uppercase tracking-widest">Clear</button>
+                        </div>
+                        <button id="historyDrawerToggle" type="button" class="history-drawer-toggle">Open history drawer</button>
+                        <div id="historyDrawer" class="history-drawer">
+                            <div id="historyList" class="history-list"></div>
+                        </div>
+                    </div>
                 </section>
 
                 <section id="accountPanel" data-popup-panel="account" class="popup-section hidden">
@@ -398,8 +721,20 @@
 
                 <section id="settingsPanel" data-popup-panel="settings" class="popup-section hidden">
                     <div class="popup-field">
-                        <label for="targetInput" class="popup-label">Horizon</label>
+                        <label class="popup-label">Mode</label>
+                        <div class="popup-options">
+                            <button id="modeDateBtn" type="button" class="popup-chip active">Date Target</button>
+                            <button id="modeDurationBtn" type="button" class="popup-chip">Duration</button>
+                        </div>
+                    </div>
+
+                    <div class="popup-field">
+                        <label for="targetInput" class="popup-label">Date Target</label>
                         <input type="datetime-local" id="targetInput" class="popup-input text-white">
+                        <div id="customDateContainer" class="popup-section hidden">
+                            <div id="customDatePreview" class="popup-status">No date selected</div>
+                            <button id="openDatePickerBtn" type="button" class="popup-button-secondary">Open Custom Date Picker</button>
+                        </div>
                     </div>
                     <div id="durationContainer" class="popup-section">
                         <div class="popup-number-grid">
@@ -411,15 +746,77 @@
                         <button id="useDurationBtn" type="button" class="popup-button-secondary">Set Duration</button>
                     </div>
                     <div class="popup-divider"></div>
-                    <button id="startBtn" type="button" class="popup-button">Calibrate Timer</button>
+
+                    <div class="settings-row">
+                        <div>
+                            <p>Low Power Mode</p>
+                            <small>Uses slower updates and softer glow.</small>
+                        </div>
+                        <label class="switch" for="lowPowerToggle">
+                            <input id="lowPowerToggle" type="checkbox">
+                            <span class="switch-slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="popup-field">
+                        <label class="popup-label">Clock Style</label>
+                        <div class="popup-options">
+                            <button id="clockPlainBtn" type="button" class="popup-chip active">Plain</button>
+                            <button id="clockSeparatorBtn" type="button" class="popup-chip">Separator</button>
+                            <button id="clockCompactBtn" type="button" class="popup-chip">Compact</button>
+                            <button id="clockDigitalBtn" type="button" class="popup-chip">Digital</button>
+                        </div>
+                    </div>
+
+                    <div class="popup-field">
+                        <label class="popup-label">Date Input</label>
+                        <div class="popup-options">
+                            <button id="dateModeCustomBtn" type="button" class="popup-chip active">Custom</button>
+                            <button id="dateModeSystemBtn" type="button" class="popup-chip">System</button>
+                        </div>
+                    </div>
+
+                    <div class="popup-field">
+                        <label class="popup-label">Quick Start</label>
+                        <div class="quick-preset-row">
+                            <button id="preset5Btn" type="button" class="popup-chip">5m</button>
+                            <button id="preset25Btn" type="button" class="popup-chip">25m</button>
+                            <button id="preset60Btn" type="button" class="popup-chip">60m</button>
+                        </div>
+                        <button id="presetLastBtn" type="button" class="smart-preset-chip hidden">Last preset</button>
+                    </div>
+
+                    <button id="startBtn" type="button" class="popup-button">Apply Timer</button>
                 </section>
             </div>
         </div>
     </div>
 
-    <div id="notification" class="fixed top-12 left-1/2 -translate-x-1/2 px-8 py-4 rounded-full hidden z-[100] border border-orange-500/30 bg-black/80 backdrop-blur-xl">
-        <span id="notificationText" class="text-[10px] font-black uppercase tracking-[0.3em] text-orange-400"></span>
+    <div id="bottomNotification" class="bottom-notification notif-info" role="status" aria-live="polite">
+        <span id="notifIcon" class="notif-icon">i</span>
+        <span id="notificationText" class="text-sm font-semibold text-gray-100"></span>
+        <button id="notifClose" type="button" class="notif-close" aria-label="Dismiss notification">×</button>
     </div>
 
+    <div id="customDatePopup" class="date-popup" aria-hidden="true">
+        <div class="date-popup-card" role="dialog" aria-modal="true" aria-labelledby="customDateTitle">
+            <div class="flex items-center justify-between mb-4">
+                <h3 id="customDateTitle" class="text-lg font-black">Pick Date & Time</h3>
+                <button id="customDateClose" type="button" class="text-gray-400 hover:text-white" aria-label="Close date picker">×</button>
+            </div>
+            <div class="date-grid">
+                <input id="customYear" type="number" class="popup-input" placeholder="Year" min="2020" max="2100">
+                <input id="customMonth" type="number" class="popup-input" placeholder="Month" min="1" max="12">
+                <input id="customDay" type="number" class="popup-input" placeholder="Day" min="1" max="31">
+                <input id="customHour" type="number" class="popup-input" placeholder="Hour" min="0" max="23">
+                <input id="customMinute" type="number" class="popup-input" placeholder="Min" min="0" max="59">
+            </div>
+            <div class="popup-options mt-4">
+                <button id="customDateNowBtn" type="button" class="popup-button-secondary">Use +24h</button>
+                <button id="customDateApply" type="button" class="popup-button">Apply Date</button>
+            </div>
+        </div>
+    </div>
+
 </body>
 </html>

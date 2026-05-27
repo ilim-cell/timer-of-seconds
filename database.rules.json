@@ -1,15 +1,14 @@
 {
   "rules": {
-    "artifacts": {
-      "$appId": {
-        "users": {
-          "$userId": {
-            ".read": "$userId === auth.uid",
-            ".write": "$userId === auth.uid",
-            "timer": {
-              ".validate": "newData.hasChildren(['target'])"
-            }
-          }
+    "users": {
+      "$userId": {
+        ".read": "$userId === auth.uid",
+        ".write": "$userId === auth.uid",
+        "timer": {
+          ".validate": "newData.hasChildren(['mode', 'status', 'remainingSeconds'])"
+        },
+        "history": {
+          ".validate": "newData.isList() || !newData.exists()"
         }
       }
     }
