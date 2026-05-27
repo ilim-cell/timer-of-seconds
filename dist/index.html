@@ -4,18 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Seconds Countdown</title>
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         body {
             font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background: #000205; 
+            background: #000205;
             height: 100vh;
             overflow: hidden;
             position: relative;
         }
-        
-        /* Dynamic Ambient Glow */
+
+        body.popup-active {
+            overflow: hidden;
+        }
+
         #ambientGlow {
             position: fixed;
             top: 50%;
@@ -26,28 +28,26 @@
             z-index: 0;
             pointer-events: none;
             filter: blur(140px);
-            opacity: 0.18; /* Increased prominence slightly as requested */
-            transition: background 2s ease-in-out; /* Smooth shifting */
+            opacity: 0.18;
+            transition: background 2s ease-in-out;
             border-radius: 50%;
         }
 
-        /* Default Blue/Cold State */
         .glow-cold {
             background: radial-gradient(circle, #0a1931 0%, transparent 75%);
         }
 
-        /* Ambient transition animation for when the timer is long */
         @keyframes idleGlow {
             0% { transform: translate(-50%, -50%) scale(1); opacity: 0.15; }
             100% { transform: translate(-50%, -50%) scale(1.1); opacity: 0.22; }
         }
+
         .animate-glow {
             animation: idleGlow 8s infinite alternate ease-in-out;
         }
 
         .seconds-text {
             font-variant-numeric: tabular-nums;
-            /* halation: soft white bloom + stroke for clarity */
             text-shadow: 0 0 18px rgba(255,255,255,0.12), 0 0 80px rgba(255,165,60,0.05);
             -webkit-text-stroke: 0.3px rgba(255,255,255,0.06);
             letter-spacing: -0.05em;
@@ -72,8 +72,17 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
+            border-radius: 999px;
         }
-        .nav-item:hover { color: #fff; transform: translateY(-2px); }
+
+        .nav-item:hover,
+        .nav-item.popup-active {
+            color: #fff;
+            transform: translateY(-2px);
+            background: rgba(249, 115, 22, 0.08);
+            box-shadow: inset 0 0 0 1px rgba(249, 115, 22, 0.18);
+        }
+
         .nav-item .tooltip {
             position: absolute;
             bottom: 56px;
@@ -90,11 +99,176 @@
             transition: opacity 160ms ease, transform 160ms ease;
             z-index: 1;
         }
+
         .nav-item:hover .tooltip,
         .nav-item:focus-visible .tooltip,
-        .nav-item.tooltip-open .tooltip {
+        .nav-item.popup-active .tooltip {
             opacity: 1;
             transform: translateX(-50%) translateY(0);
+        }
+
+        .action-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 40;
+            background: rgba(0, 2, 5, 0.45);
+            backdrop-filter: blur(0px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 220ms ease, backdrop-filter 220ms ease;
+        }
+
+        .action-backdrop.open {
+            opacity: 1;
+            pointer-events: auto;
+            backdrop-filter: blur(22px);
+        }
+
+        .action-popup {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            pointer-events: none;
+        }
+
+        .action-popup-panel {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            width: auto;
+            margin: 0 14px;
+            padding: 16px 16px 24px;
+            border-radius: 28px 28px 0 0;
+            border: 1px solid rgba(255,255,255,0.08);
+            background: rgba(8, 10, 14, 0.92);
+            backdrop-filter: blur(32px);
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+            max-height: min(80vh, 720px);
+            overflow-y: auto;
+            opacity: 0;
+            transform: translateY(calc(100% + 24px));
+            transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 220ms ease;
+            pointer-events: auto;
+        }
+
+        .action-popup.open .action-popup-panel {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .action-popup-handle {
+            width: 48px;
+            height: 5px;
+            border-radius: 999px;
+            background: rgba(255,255,255,0.18);
+            margin: 2px auto 16px;
+        }
+
+        .popup-section {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .popup-copy {
+            color: #c7cbd1;
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+
+        .popup-quote {
+            border-left: 3px solid rgba(249, 115, 22, 0.5);
+            background: rgba(255,255,255,0.04);
+            padding: 14px 16px;
+            border-radius: 0 18px 18px 0;
+            color: #d8dbe0;
+            font-style: italic;
+        }
+
+        .popup-field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .popup-label {
+            font-size: 10px;
+            letter-spacing: 0.28em;
+            text-transform: uppercase;
+            color: #6b7280;
+            font-weight: 800;
+        }
+
+        .popup-input,
+        .popup-number-grid input {
+            width: 100%;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 18px;
+            padding: 14px 16px;
+            color: #fff;
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        .popup-input:focus,
+        .popup-number-grid input:focus {
+            border-color: rgba(249, 115, 22, 0.55);
+            box-shadow: 0 0 0 1px rgba(249, 115, 22, 0.32);
+        }
+
+        .popup-number-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .popup-button,
+        .popup-button-secondary {
+            width: 100%;
+            border-radius: 18px;
+            padding: 14px 16px;
+            font-weight: 900;
+            letter-spacing: 0.02em;
+            transition: transform 160ms ease, background 160ms ease, border-color 160ms ease;
+        }
+
+        .popup-button {
+            background: #fff;
+            color: #05070b;
+        }
+
+        .popup-button-secondary {
+            border: 1px solid rgba(249, 115, 22, 0.4);
+            color: #fb923c;
+            background: rgba(249, 115, 22, 0.08);
+        }
+
+        .popup-button:active,
+        .popup-button-secondary:active {
+            transform: scale(0.98);
+        }
+
+        .popup-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 20px;
+            padding: 16px;
+        }
+
+        .popup-divider {
+            height: 1px;
+            background: rgba(255,255,255,0.08);
+        }
+
+        .popup-status {
+            border-radius: 18px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            padding: 14px 16px;
+            color: #d1d5db;
+            font-size: 0.9rem;
         }
 
         .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -104,15 +278,43 @@
             filter: invert(1);
             opacity: 0.5;
         }
+
+        @media (min-width: 768px) {
+            .action-backdrop {
+                background: rgba(0, 2, 5, 0.2);
+            }
+
+            .action-backdrop.open {
+                backdrop-filter: blur(8px);
+            }
+
+            .action-popup-panel {
+                left: var(--popup-left, 50%);
+                top: var(--popup-top, 50%);
+                right: auto;
+                bottom: auto;
+                width: min(320px, calc(100vw - 32px));
+                margin: 0;
+                padding: 18px 18px 20px;
+                border-radius: 26px;
+                max-height: min(70vh, 620px);
+                transform: translateY(-8px) scale(0.98);
+            }
+
+            .action-popup.open .action-popup-panel {
+                transform: translateY(0) scale(1);
+            }
+
+            .action-popup-handle {
+                display: none;
+            }
+        }
     </style>
-  <script type="module" crossorigin src="/assets/index-BPBECbJM.js"></script>
+  <script type="module" crossorigin src="/assets/index-C2mnTJDX.js"></script>
 </head>
 <body class="text-white flex flex-col">
-
-    <!-- Ambient Glow Background -->
     <div id="ambientGlow" class="glow-cold animate-glow"></div>
 
-    <!-- Main Fullscreen View -->
     <main class="flex-grow flex flex-col items-center justify-center relative z-10 px-6">
         <div class="text-center">
             <div id="timerDisplay" class="seconds-text text-[15vw] md:text-[13vw] font-black leading-none text-white/95">0</div>
@@ -123,76 +325,94 @@
         </div>
     </main>
 
-    <!-- Bottom Navigation Bar -->
     <nav class="h-24 border-t border-white/5 relative z-20 flex items-center justify-center gap-8 bg-black/50 backdrop-blur-2xl">
-        <button id="navAbout" type="button" data-nav-action="info" class="nav-item">
+        <button id="navAbout" type="button" data-nav-action="info" class="nav-item" aria-haspopup="dialog" aria-expanded="false">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
             <span class="tooltip">About</span>
         </button>
-        <button id="navTimer" type="button" data-nav-action="timer" class="nav-item">
+        <button id="navTimer" type="button" data-nav-action="timer" class="nav-item" aria-haspopup="dialog" aria-expanded="false">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 7a7 7 0 100 14 7 7 0 000-14z" /></svg>
             <span class="tooltip">Timer</span>
         </button>
-        <button id="navAccount" type="button" data-nav-action="account" class="nav-item">
+        <button id="navAccount" type="button" data-nav-action="account" class="nav-item" aria-haspopup="dialog" aria-expanded="false">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.121 17.804A9 9 0 1118.879 6.196M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
             <span class="tooltip">Account</span>
         </button>
-        <button id="navSettings" type="button" data-nav-action="settings" class="nav-item">
+        <button id="navSettings" type="button" data-nav-action="settings" class="nav-item" aria-haspopup="dialog" aria-expanded="false">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
             <span class="tooltip">Settings</span>
         </button>
     </nav>
 
-    <!-- Overlays -->
-    <div id="infoOverlay" class="fixed inset-0 z-50 hidden p-6 md:p-12 flex items-center justify-center bg-black/40 backdrop-blur-md">
-        <div class="overlay-card w-full max-w-xl rounded-[3rem] p-10 md:p-14 max-h-[85vh] overflow-y-auto no-scrollbar">
-            <div class="flex justify-between items-start mb-10">
-                <h2 class="text-3xl font-black tracking-tighter">Temporal Granularity</h2>
-                <button onclick="toggleOverlay('infoOverlay')" class="text-gray-500 hover:text-white transition-colors">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
-                </button>
-            </div>
-            <div class="space-y-6 text-gray-400 leading-relaxed text-sm md:text-base">
-                <p>Our brains are masters at abstracting time. So to solve this issue, we took a look at the most basic unit of time — seconds. Unlike "weeks" or "months," a second is tangible—it is exactly long enough to realize it is gone.</p>
-                <p>The shifting glow represents the <span class="text-orange-400 font-bold">urgency spectrum</span>. As your deadline approaches, the cool blue calm transitions into a vibrant sunrise, signaling that the window for action is opening or closing.</p>
-                <div class="border-l-4 border-orange-500/50 pl-6 italic bg-white/5 py-6 rounded-r-2xl">
-                    "Don't count the days; make the seconds count."
+    <div id="actionBackdrop" class="action-backdrop hidden" aria-hidden="true"></div>
+    <div id="actionPopup" class="action-popup hidden" aria-hidden="true">
+        <div id="actionPopupPanel" class="action-popup-panel no-scrollbar" role="dialog" aria-modal="true" aria-labelledby="actionPopupTitle">
+            <div class="action-popup-handle"></div>
+            <div class="flex items-start justify-between gap-4">
+                <div>
+                    <p id="actionPopupEyebrow" class="text-[10px] font-black text-gray-500 uppercase tracking-[0.3em]">Action</p>
+                    <h2 id="actionPopupTitle" class="text-2xl font-black tracking-tight mt-2">About</h2>
                 </div>
-            </div>
-        </div>
-    </div>
-
-    <div id="settingsOverlay" class="fixed inset-0 z-50 hidden p-6 md:p-12 flex items-center justify-center bg-black/40 backdrop-blur-md">
-        <div class="overlay-card w-full max-w-md rounded-[3rem] p-10 space-y-8">
-            <div class="flex justify-between items-start">
-                <h2 class="text-2xl font-black tracking-tight">System</h2>
-                <button onclick="toggleOverlay('settingsOverlay')" class="text-gray-500 hover:text-white transition-colors">
+                <button id="actionPopupClose" type="button" class="text-gray-500 hover:text-white transition-colors" aria-label="Close popup">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
                 </button>
             </div>
 
-            <div id="authSection" class="space-y-4">
-                <div id="loggedOutView" class="space-y-4">
-                    <p class="text-[10px] font-black text-gray-500 uppercase tracking-[0.3em]">Identity Sync</p>
-                    <input type="email" id="emailInput" placeholder="Email" class="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-4 focus:outline-none focus:ring-1 focus:ring-orange-500/50 text-sm">
-                    <input type="password" id="passwordInput" placeholder="Password" class="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-4 focus:outline-none focus:ring-1 focus:ring-orange-500/50 text-sm">
-                    <button id="emailPassBtn" class="w-full bg-white text-black py-4 rounded-2xl font-black text-sm hover:bg-gray-200 transition-all active:scale-95">Sync Account</button>
-                </div>
-                <div id="loggedInView" class="hidden flex items-center justify-between p-5 bg-white/5 rounded-2xl border border-white/10">
-                    <div>
-                        <p class="text-[9px] text-gray-500 uppercase font-black tracking-widest">Identity</p>
-                        <p id="userEmail" class="text-xs font-medium text-gray-300"></p>
+            <div id="actionPopupContent" class="mt-6">
+                <section id="infoPanel" data-popup-panel="info" class="popup-section">
+                    <p class="popup-copy">Count time where it actually lives: in seconds. The display stays stripped back so the horizon feels tangible instead of abstract.</p>
+                    <p class="popup-copy">As the countdown tightens, the ambient glow shifts from cold blue to sunrise orange to underline urgency without breaking the calm.</p>
+                    <div class="popup-quote">“Don't count the days; make the seconds count.”</div>
+                </section>
+
+                <section id="timerPanel" data-popup-panel="timer" class="popup-section hidden">
+                    <p class="popup-copy">Keep the live countdown centered and jump back to the active horizon when you need a quick reset.</p>
+                    <div id="timerPanelTarget" class="popup-status">No horizon calibrated yet.</div>
+                    <button id="timerFocusBtn" type="button" class="popup-button-secondary">Return to countdown</button>
+                </section>
+
+                <section id="accountPanel" data-popup-panel="account" class="popup-section hidden">
+                    <div id="authSection" class="popup-section">
+                        <div id="loggedOutView" class="popup-section">
+                            <div class="popup-field">
+                                <label for="emailInput" class="popup-label">Identity Sync</label>
+                                <input type="email" id="emailInput" placeholder="Email" class="popup-input">
+                            </div>
+                            <div class="popup-field">
+                                <label for="passwordInput" class="popup-label">Password</label>
+                                <input type="password" id="passwordInput" placeholder="Password" class="popup-input">
+                            </div>
+                            <button id="emailPassBtn" type="button" class="popup-button">Sync Account</button>
+                        </div>
+                        <div id="loggedInView" class="popup-card hidden">
+                            <div class="flex items-center justify-between gap-4">
+                                <div>
+                                    <p class="popup-label">Identity</p>
+                                    <p id="userEmail" class="text-sm font-medium text-gray-300 mt-2"></p>
+                                </div>
+                                <button id="logoutBtn" type="button" class="text-[10px] text-red-500 hover:text-red-400 font-black uppercase tracking-widest">Disconnect</button>
+                            </div>
+                        </div>
                     </div>
-                    <button id="logoutBtn" class="text-[10px] text-red-500 hover:text-red-400 font-black uppercase tracking-widest">Disconnect</button>
-                </div>
-            </div>
+                </section>
 
-            <div class="h-px bg-white/10"></div>
-
-            <div class="space-y-4">
-                <p class="text-[10px] font-black text-gray-500 uppercase tracking-[0.3em]">Horizon</p>
-                <input type="datetime-local" id="targetInput" class="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-4 focus:outline-none focus:ring-1 focus:ring-orange-500/50 text-sm text-white">
-                <button id="startBtn" class="w-full border border-orange-500/40 text-orange-400 py-4 rounded-2xl font-black text-sm hover:bg-orange-500/10 transition-all active:scale-95">Calibrate Timer</button>
+                <section id="settingsPanel" data-popup-panel="settings" class="popup-section hidden">
+                    <div class="popup-field">
+                        <label for="targetInput" class="popup-label">Horizon</label>
+                        <input type="datetime-local" id="targetInput" class="popup-input text-white">
+                    </div>
+                    <div id="durationContainer" class="popup-section">
+                        <div class="popup-number-grid">
+                            <input id="d_days" type="number" min="0" placeholder="d" aria-label="Days">
+                            <input id="d_hours" type="number" min="0" max="23" placeholder="h" aria-label="Hours">
+                            <input id="d_minutes" type="number" min="0" max="59" placeholder="m" aria-label="Minutes">
+                            <input id="d_seconds" type="number" min="0" max="59" placeholder="s" aria-label="Seconds">
+                        </div>
+                        <button id="useDurationBtn" type="button" class="popup-button-secondary">Set Duration</button>
+                    </div>
+                    <div class="popup-divider"></div>
+                    <button id="startBtn" type="button" class="popup-button">Calibrate Timer</button>
+                </section>
             </div>
         </div>
     </div>
@@ -201,6 +421,5 @@
         <span id="notificationText" class="text-[10px] font-black uppercase tracking-[0.3em] text-orange-400"></span>
     </div>
 
-    <!-- Firebase SDK -->
 </body>
 </html>
